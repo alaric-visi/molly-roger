@@ -1,6 +1,6 @@
 # The Ghost of Molly Roger
 
-> ### **[Play the Live Game &rarr; https://archive.mikehiggins.me.uk/notes/games-26/molly-roger/](https://archive.mikehiggins.me.uk/notes/games-26/molly-roger/)**
+> ### **[Play the Live Game &rarr; [https://archive.mikehiggins.me.uk/notes/games-26/molly-roger/](https://archive.mikehiggins.me.uk/games/molly-roger/)](https://archive.mikehiggins.me.uk/games/molly-roger/)**
 
 A branching narrative game and interactive Victorian paper theatre set in London, 1845, based on the SCP Foundation tale [*"The Ghost of Molly Roger"*](https://scp-wiki.wikidot.com/the-ghost-of-molly-roger) by psul. Licensed under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) (see [`LICENSE`](LICENSE)).
 
