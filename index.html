@@ -23,138 +23,129 @@
 <body data-theme="neutral">
     <a href="#main" class="skip-link">Skip to the story</a>
     <div class="app">
-        <header class="app-header">
-            <div class="header-left">
-                <div class="title-group">
-                    <h1 class="app-title-heading">
-                        <button type="button" class="app-title" id="home-link" title="Back to the start screen">
-                            <img src="/favicon.svg" alt="" width="22" height="22">
-                            <span class="app-name">The Ghost of Molly Roger</span>
-                        </button>
-                    </h1>
-                    <span class="app-subtitle">A psychic adventure in Victorian England</span>
-                </div>
-                <div class="header-divider" aria-hidden="true"></div>
-                <div class="header-metrics" aria-label="Your student">
-                    <span class="header-pill" id="player-name">Student Psychic</span>
-                    <span class="header-pill" id="psychic-level">Psychic 1</span>
-                    <span class="header-pill" id="path">Undecided</span>
-                    <span class="header-pill accent" id="act-pill"></span>
-                </div>
+        <!-- The picture is the page; everything else sits over it. -->
+        <div class="stage" id="stage">
+            <div class="stage-world" id="stage-world">
+                <div class="stage-scenery" id="stage-scenery"></div>
+                <canvas class="stage-atmosphere" id="stage-atmosphere" aria-hidden="true"></canvas>
+                <canvas class="stage-particles" id="stage-particles" aria-hidden="true"></canvas>
             </div>
-            <nav class="header-actions" aria-label="Game menu">
-                <button type="button" class="hdr-btn" id="journey-link" title="Your journey">
-                    <i class="fas fa-route" aria-hidden="true"></i><span class="hdr-label">Journey</span>
+            <div class="stage-cast" id="stage-cast"></div>
+            <div class="stage-vignette" aria-hidden="true"></div>
+            <div class="stage-card" id="stage-card"></div>
+            <div class="stage-transition" id="stage-transition" aria-hidden="true"></div>
+            <div class="stage-title" id="stage-title" aria-hidden="true"></div>
+        </div>
+
+        <header class="topbar" id="topbar">
+            <h1 class="topbar-home">
+                <button type="button" class="bar-btn icon-only" id="home-link" title="Back to the start screen">
+                    <img src="/favicon.svg" alt="" width="24" height="24"><span class="sr-only">The Ghost of Molly Roger: back to the start screen</span>
                 </button>
-                <button type="button" class="hdr-btn" id="gallery-link" title="Endings">
-                    <i class="fas fa-clone" aria-hidden="true"></i><span class="hdr-label">Endings</span><span class="hdr-count" id="gallery-count"></span>
+            </h1>
+            <div class="place">
+                <span class="place-name" id="stage-location"></span>
+                <span class="place-act" id="act-pill"></span>
+            </div>
+            <nav class="topbar-actions" aria-label="Game menu">
+                <div class="alerts" id="alerts" role="status"></div>
+                <button type="button" class="bar-btn icon-only" id="words-hide" title="Hide the words and look around (H)" aria-label="Hide the words and look around">
+                    <i class="fas fa-expand" aria-hidden="true"></i>
                 </button>
-                <button type="button" class="hdr-btn" id="codex-link" title="Codex">
-                    <i class="fas fa-book-open" aria-hidden="true"></i><span class="hdr-label">Codex</span><span class="hdr-count" id="codex-count"></span>
-                </button>
-                <button type="button" class="hdr-btn" id="satchel-link" title="Satchel">
-                    <i class="fas fa-briefcase" aria-hidden="true"></i><span class="hdr-label">Satchel</span><span class="hdr-count" id="satchel-count"></span>
-                </button>
-                <span class="header-divider" aria-hidden="true"></span>
-                <button type="button" class="hdr-btn icon-only" id="story-link" title="The original story" aria-label="The original story">
-                    <i class="fas fa-book" aria-hidden="true"></i>
-                </button>
-                <button type="button" class="hdr-btn icon-only" id="about-link" title="About this game" aria-label="About this game">
-                    <i class="fas fa-circle-info" aria-hidden="true"></i>
-                </button>
-                <button type="button" class="hdr-btn icon-only" id="settings-link" title="Settings" aria-label="Settings">
-                    <i class="fas fa-sliders" aria-hidden="true"></i>
+                <button type="button" class="bar-btn" id="menu-open" title="Menu (M)" aria-haspopup="dialog">
+                    <i class="fas fa-bars" aria-hidden="true"></i><span>Menu</span>
                 </button>
             </nav>
         </header>
 
-        <div class="app-body">
-            <main class="play" id="main">
-                <div class="trail-bar">
-                    <nav class="breadcrumb-container" id="breadcrumb-container" aria-label="Recent steps"></nav>
-                    <div class="trail-actions">
-                        <button type="button" class="ghost-btn" id="save-btn" title="Save progress">
-                            <i class="fas fa-floppy-disk" aria-hidden="true"></i><span>Save</span>
-                        </button>
-                        <button type="button" class="ghost-btn" id="restart-btn" title="Start a new game">
-                            <i class="fas fa-rotate-left" aria-hidden="true"></i><span>Restart</span>
-                        </button>
-                    </div>
+        <div class="changes-strip" id="changes" role="status"></div>
+
+        <main class="play" id="main">
+            <section class="story-card" aria-labelledby="scene-heading">
+                <div class="ending-eyebrow" id="ending-eyebrow" hidden>The story ends</div>
+                <div class="ending-title" id="ending-title" hidden></div>
+                <h2 class="sr-only" id="scene-heading"></h2>
+                <div class="scene-text" id="scene-text"></div>
+                <div class="page-bar">
+                    <button type="button" class="page-back" id="page-back" aria-label="Previous page" title="Previous page" hidden><i class="fas fa-chevron-left" aria-hidden="true"></i></button>
+                    <span class="page-count" id="page-count"></span>
+                    <button type="button" class="page-next" id="page-next" title="Space" hidden><span>Continue</span><i class="fas fa-chevron-right" aria-hidden="true"></i></button>
                 </div>
+                <div class="sr-only" id="sr-live" aria-live="polite"></div>
+            </section>
+            <div class="choices-container" id="choices-container" tabindex="-1"></div>
+        </main>
 
-                <div class="continue-banner" id="continue-banner" hidden>
-                    <span><i class="fas fa-bookmark" aria-hidden="true"></i> Welcome back - your saved journey has been restored.</span>
-                    <button type="button" class="continue-banner-btn" id="dismiss-continue-banner">Got it</button>
+        <button type="button" class="words-show" id="words-show" hidden>
+            <i class="fas fa-comment-dots" aria-hidden="true"></i>Back to the story
+        </button>
+    </div>
+
+    <!-- Menu drawer: how the run is going, and everywhere else you can go -->
+    <div class="overlay drawer" id="menu-overlay" role="dialog" aria-modal="true" aria-label="Menu">
+        <div class="overlay-content drawer-panel">
+            <header class="drawer-head">
+                <div>
+                    <div class="drawer-name" id="player-name">Student Psychic</div>
+                    <div class="drawer-sub"><span id="psychic-level">Psychic 1</span> · <span id="path">Undecided</span></div>
                 </div>
+                <button type="button" class="close-btn" data-close><i class="fas fa-times" aria-hidden="true"></i>Close</button>
+            </header>
 
-                <div class="stage" id="stage">
-                    <div class="stage-scenery" id="stage-scenery"></div>
-                    <canvas class="stage-particles" id="stage-particles" aria-hidden="true"></canvas>
-                    <div class="stage-cast" id="stage-cast"></div>
-                    <div class="stage-card" id="stage-card"></div>
-                    <div class="stage-vignette" aria-hidden="true"></div>
-                    <div class="stage-transition" id="stage-transition" aria-hidden="true"></div>
-                    <div class="stage-location" id="stage-location"></div>
-                    <div class="stage-speaker" id="stage-speaker"></div>
+            <section class="drawer-section summary-panel">
+                <div class="panel-label">This run</div>
+                <div class="ending-summary" id="ending-summary" hidden></div>
+            </section>
+            <section class="drawer-section progress-panel" aria-label="Story progress">
+                <div class="objective" id="objective"></div>
+                <ol class="act-track" id="act-track"></ol>
+                <div class="progress-act" id="progress-act"></div>
+            </section>
+
+            <nav class="drawer-tiles" aria-label="Your things">
+                <button type="button" class="tile" id="satchel-link">
+                    <i class="fas fa-briefcase" aria-hidden="true"></i><span>Satchel</span><span class="tile-count" id="satchel-count"></span>
+                </button>
+                <button type="button" class="tile" id="codex-link">
+                    <i class="fas fa-book-open" aria-hidden="true"></i><span>Codex</span><span class="tile-count" id="codex-count"></span>
+                </button>
+                <button type="button" class="tile" id="journey-link">
+                    <i class="fas fa-route" aria-hidden="true"></i><span>Journey</span>
+                </button>
+                <button type="button" class="tile" id="gallery-link">
+                    <i class="fas fa-clone" aria-hidden="true"></i><span>Endings</span><span class="tile-count" id="gallery-count"></span>
+                </button>
+            </nav>
+
+            <section class="drawer-section crew-panel" aria-label="Your crew">
+                <div class="panel-label panel-label-row">
+                    <span>Crew</span>
+                    <span class="crew-count" id="crew-count"></span>
                 </div>
+                <ul class="crew-list" id="crew-list"></ul>
+            </section>
+            <section class="drawer-section">
+                <div class="relationship-container" id="relationship-container"></div>
+            </section>
 
-                <section class="story-card" aria-labelledby="scene-heading">
-                    <div class="ending-eyebrow" id="ending-eyebrow" hidden>The story ends</div>
-                    <div class="ending-title" id="ending-title" hidden></div>
-                    <h2 class="sr-only" id="scene-heading"></h2>
-                    <div class="scene-text" id="scene-text" title="Click to reveal the full text"></div>
-                    <div class="skip-hint" id="skip-hint">Click the text or press Space to skip &middot; keys 1&ndash;9 choose</div>
-                    <div class="sr-only" id="sr-live" aria-live="polite"></div>
-                </section>
-
-                <div class="choices-container" id="choices-container"></div>
-            </main>
-
-            <aside class="sidebar" aria-label="Your progress">
-                <section class="panel progress-panel" aria-label="Story progress">
-                    <div class="panel-label panel-label-row">
-                        <span>Progress</span>
-                        <span class="progress-act" id="progress-act"></span>
-                    </div>
-                    <ol class="act-track" id="act-track"></ol>
-                    <div class="objective" id="objective"></div>
-                </section>
-                <section class="panel crew-panel" aria-label="Your crew">
-                    <div class="panel-label panel-label-row">
-                        <span>Crew</span>
-                        <span class="crew-count" id="crew-count"></span>
-                    </div>
-                    <ul class="crew-list" id="crew-list"></ul>
-                </section>
-                <section class="panel changes-panel">
-                    <div class="panel-label">What changed</div>
-                    <div class="changes-strip" id="changes"></div>
-                </section>
-                <section class="panel">
-                    <div class="relationship-container" id="relationship-container"></div>
-                </section>
-                <section class="panel carried-panel" aria-label="What you carry">
-                    <div class="panel-label panel-label-row">
-                        <span>Carrying</span>
-                        <button type="button" class="panel-link" id="carried-open">Satchel</button>
-                    </div>
-                    <ul class="carried-list" id="carried-list"></ul>
-                </section>
-                <section class="panel summary-panel">
-                    <div class="panel-label">This run</div>
-                    <div class="ending-summary" id="ending-summary" hidden></div>
-                </section>
-                <footer class="sidebar-foot">
-                    <div id="persistence-note" class="persistence-note"></div>
-                    <p class="attribution-footer">
-                        Based on the SCP Foundation tale
-                        <a href="https://scp-wiki.wikidot.com/the-ghost-of-molly-roger" target="_blank" rel="noopener">"The Ghost of Molly Roger"</a>
-                        by psul, licensed under
-                        <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>.
-                        The SCP Foundation and all related content are the property of their respective authors and creators.
-                    </p>
-                </footer>
-            </aside>
+            <nav class="drawer-links" aria-label="Game">
+                <button type="button" id="save-btn"><i class="fas fa-floppy-disk" aria-hidden="true"></i>Save now</button>
+                <button type="button" id="settings-link"><i class="fas fa-sliders" aria-hidden="true"></i>Settings</button>
+                <button type="button" id="story-link"><i class="fas fa-book" aria-hidden="true"></i>The original story</button>
+                <button type="button" id="about-link"><i class="fas fa-circle-info" aria-hidden="true"></i>About this game</button>
+                <button type="button" id="restart-btn"><i class="fas fa-rotate-left" aria-hidden="true"></i>Start a new game</button>
+            </nav>
+            <footer class="drawer-foot">
+                <p class="drawer-keys"><kbd>Space</kbd> continue &nbsp; <kbd>1</kbd>&ndash;<kbd>9</kbd> choose &nbsp; <kbd>H</kbd> hide the words &nbsp; <kbd>M</kbd> menu</p>
+                <div id="persistence-note" class="persistence-note"></div>
+                <p class="attribution-footer">
+                    Based on the SCP Foundation tale
+                    <a href="https://scp-wiki.wikidot.com/the-ghost-of-molly-roger" target="_blank" rel="noopener">"The Ghost of Molly Roger"</a>
+                    by psul, licensed under
+                    <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>.
+                    The SCP Foundation and all related content are the property of their respective authors and creators.
+                </p>
+            </footer>
         </div>
     </div>
 
@@ -162,6 +153,7 @@
     <section class="home" id="home" aria-labelledby="home-title" hidden>
         <div class="home-art" id="home-art" aria-hidden="true">
             <div class="home-scenery" id="home-scenery"></div>
+            <canvas class="home-atmosphere" id="home-atmosphere" aria-hidden="true"></canvas>
             <div class="home-figure" id="home-figure"></div>
             <div class="home-art-fade"></div>
         </div>

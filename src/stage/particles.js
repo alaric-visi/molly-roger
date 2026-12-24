@@ -1,184 +1,239 @@
-// Ambient particles drawn on a canvas over the scenery.
-// Each preset describes how to spawn, move and draw its particles.
+// Ambient particles drawn on a canvas over the scenery. Every particle has a
+// depth z (0 far, 1 at the lens) that sets its size, speed and softness, and
+// brightens as it drifts past the set's lamps.
+import { canvasLoop, coverTransform } from "./canvasLoop.js";
 
 const TAU = Math.PI * 2;
 const rand = (a, b) => a + Math.random() * (b - a);
-const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVXYZ&?";
+const pick = list => list[Math.floor(Math.random() * list.length)];
+const LETTERS = [..."ABCDEFGHIJKLMNOPQRSTUVXYZ&?"]; // no W: it was stolen
+const MARGIN = 60;
+
+// ---------- Sprites: painted once, stamped many times ----------
+const sprites = new Map();
+function sprite(key, size, paint) {
+    if (!sprites.has(key)) {
+        const c = document.createElement("canvas");
+        c.width = c.height = size;
+        paint(c.getContext("2d"), size / 2);
+        sprites.set(key, c);
+    }
+    return sprites.get(key);
+}
+
+const softDot = (rgb, core) => sprite(`dot:${rgb}:${core}`, 64, (ctx, r) => {
+    const g = ctx.createRadialGradient(r, r, 0, r, r, r);
+    g.addColorStop(0, `rgba(${rgb}, 1)`);
+    g.addColorStop(core, `rgba(${rgb}, 0.85)`);
+    g.addColorStop(Math.min(0.95, core + 0.12), `rgba(${rgb}, 0.22)`);
+    g.addColorStop(1, `rgba(${rgb}, 0)`);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, r * 2, r * 2);
+});
+
+const letter = (ch, rgb) => sprite(`letter:${ch}:${rgb}`, 96, (ctx, r) => {
+    ctx.font = "bold 54px Georgia, serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.shadowColor = `rgba(${rgb}, 0.9)`;
+    ctx.shadowBlur = 14;
+    ctx.fillStyle = `rgb(${rgb})`;
+    ctx.fillText(ch, r, r);
+});
+
+function stamp(ctx, image, x, y, r, alpha, rot = 0) {
+    ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+    if (!rot) return ctx.drawImage(image, x - r, y - r, r * 2, r * 2);
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.drawImage(image, -r, -r, r * 2, r * 2);
+    ctx.restore();
+}
+
+// ---------- Presets ----------
+/**
+ * A mote: a soft dot that twinkles as it drifts. The few nearest the lens are
+ * large, faint and out of focus.
+ */
+const motes = ({ count, colors, size, alpha, drift, rise = [0, 0], area = [0, 1], lens = 0.08, shine = 1, glow = 1 }) => ({
+    count,
+    spawn(w, h, scattered) {
+        const near = Math.random() < lens;
+        const z = near ? rand(0.8, 1) : rand(0.1, 0.7);
+        return {
+            z, near, shine,
+            x: rand(w * area[0], w * area[1]),
+            y: scattered || rise[0] === rise[1] ? rand(0, h) : rise[0] < 0 ? h + 8 : -8,
+            r: near ? rand(9, 20) : rand(...size) * (0.6 + z) * 2.6 * glow,
+            vx: rand(-drift, drift) * (0.5 + z), vy: rand(...rise) * (0.5 + z) + rand(-drift, drift) * 0.5,
+            a: rand(...alpha) * (near ? 0.16 : 1), t: rand(0, TAU), rgb: pick(colors)
+        };
+    },
+    draw(ctx, p, lit) {
+        const twinkle = 0.62 + 0.38 * Math.sin(p.t);
+        stamp(ctx, softDot(p.rgb, p.near ? 0.6 : 0.2), p.x + Math.sin(p.t * 0.7) * 3, p.y, p.r, p.a * twinkle * (1 + lit * p.shine));
+    }
+});
 
 const PRESETS = {
-    dust: {
-        count: 46,
-        spawn: (w, h) => ({ x: rand(0, w), y: rand(0, h), r: rand(0.5, 1.8), vx: rand(-0.06, 0.06), vy: rand(-0.08, 0.03), a: rand(0.15, 0.55), t: rand(0, TAU) }),
-        color: p => `rgba(255, 222, 165, ${p.a * (0.6 + 0.4 * Math.sin(p.t))})`
+    dust: motes({ count: 80, colors: ["255, 226, 178", "255, 240, 214", "240, 200, 150"], size: [0.5, 1.4], alpha: [0.16, 0.5], drift: 0.1, shine: 2 }),
+    moondust: motes({ count: 84, colors: ["214, 224, 255", "255, 255, 255", "190, 200, 250"], size: [0.4, 1.3], alpha: [0.2, 0.6], drift: 0.07, rise: [0.03, 0.12], area: [0.2, 0.8] }),
+    dream: motes({ count: 86, colors: ["190, 164, 255", "150, 232, 255", "255, 170, 226"], size: [0.6, 1.8], alpha: [0.35, 0.9], drift: 0.12, rise: [-0.34, -0.08], lens: 0.12, glow: 1.4 }),
+    stars: {
+        ...motes({ count: 48, colors: ["240, 236, 255", "214, 224, 255"], size: [0.4, 1.1], alpha: [0.3, 0.85], drift: 0.03 }),
+        extra: shootingStar
     },
-    moondust: {
-        count: 50,
-        spawn: (w, h) => ({ x: rand(w * 0.3, w * 0.75), y: rand(0, h), r: rand(0.4, 1.5), vx: rand(-0.05, 0.05), vy: rand(0.02, 0.1), a: rand(0.2, 0.6), t: rand(0, TAU) }),
-        color: p => `rgba(210, 220, 255, ${p.a * (0.6 + 0.4 * Math.sin(p.t))})`
-    },
-    dream: {
-        count: 56,
-        spawn: (w, h, initial) => ({ x: rand(0, w), y: initial ? rand(0, h) : h + 5, r: rand(0.6, 2.2), vx: rand(-0.1, 0.1), vy: rand(-0.35, -0.1), a: rand(0.3, 0.8), t: rand(0, TAU), hue: Math.random() < 0.6 ? 255 : 190 }),
-        color: p => `hsla(${p.hue}, 100%, 78%, ${p.a * (0.5 + 0.5 * Math.sin(p.t))})`,
-        glow: true
-    },
+
     letters: {
-        count: 18,
-        spawn: (w, h, initial) => ({ x: rand(0, w), y: initial ? rand(0, h) : h + 20, r: rand(10, 20), vx: rand(-0.1, 0.1), vy: rand(-0.3, -0.12), a: rand(0.25, 0.6), t: rand(0, TAU), rot: rand(-0.5, 0.5), vr: rand(-0.004, 0.004), ch: LETTERS[Math.floor(Math.random() * LETTERS.length)] }),
+        count: 30,
+        spawn(w, h, scattered) {
+            const z = rand(0.1, 1);
+            return { z, x: rand(0, w), y: scattered ? rand(0, h) : h + 30, r: 8 + z * z * 26, vx: rand(-0.12, 0.12), vy: rand(-0.3, -0.14) * (0.5 + z), a: z > 0.85 ? 0.28 : rand(0.3, 0.75), t: rand(0, TAU), rot: rand(-0.5, 0.5), vr: rand(-0.004, 0.004), ch: pick(LETTERS), rgb: pick(["200, 184, 255", "168, 236, 255", "255, 216, 150"]) };
+        },
+        draw(ctx, p) { stamp(ctx, letter(p.ch, p.rgb), p.x + Math.sin(p.t * 0.6) * 5, p.y, p.r, p.a, p.rot); }
+    },
+
+    embers: {
+        count: 84,
+        spawn(w, h, scattered) {
+            const z = rand(0.1, 1);
+            return { z, x: rand(w * 0.1, w * 0.9), y: scattered ? rand(0, h) : h + 5, r: 1.6 + z * 3.4, vx: rand(-0.15, 0.15), vy: rand(-1, -0.35) * (0.5 + z), a: rand(0.6, 1), t: rand(0, TAU), life: scattered ? rand(0.3, 1) : 1, fade: rand(0.002, 0.005) };
+        },
         draw(ctx, p) {
-            ctx.save();
-            ctx.translate(p.x, p.y);
-            ctx.rotate(p.rot);
-            ctx.font = `${p.r}px "Geist Variable", sans-serif`;
-            ctx.fillStyle = `rgba(190, 170, 255, ${p.a})`;
-            ctx.fillText(p.ch, 0, 0);
-            ctx.restore();
+            const rgb = p.life > 0.6 ? "255, 220, 150" : p.life > 0.3 ? "255, 160, 80" : "240, 90, 60";
+            const x = p.x + Math.sin(p.t * 1.6) * 6 * p.z;
+            // A fading tail along the way it came.
+            for (let i = 3; i > 0; i--) stamp(ctx, softDot(rgb, 0.2), x - Math.cos(p.t * 1.6) * i * 0.8, p.y - p.vy * i * 3.4, p.r * (1 - i * 0.18), p.a * p.life * 0.16);
+            stamp(ctx, softDot(rgb, 0.2), x, p.y, p.r, p.a * p.life * (0.75 + 0.25 * Math.sin(p.t * 5)));
         }
     },
-    embers: {
-        count: 60,
-        spawn: (w, h, initial) => ({ x: rand(w * 0.15, w * 0.85), y: initial ? rand(0, h) : h + 5, r: rand(0.6, 2), vx: rand(-0.15, 0.15), vy: rand(-0.9, -0.3), a: rand(0.5, 1), t: rand(0, TAU), life: 1 }),
-        color: p => `rgba(255, ${Math.round(150 + 80 * p.life)}, 90, ${p.a * p.life})`,
-        glow: true,
-        age: p => { p.life -= 0.003; return p.life > 0; }
-    },
+
     rain: {
-        count: 140,
-        spawn: (w, h, initial) => ({ x: rand(-50, w), y: initial ? rand(0, h) : rand(-40, -5), len: rand(8, 16), vx: 1.4, vy: rand(6, 9), a: rand(0.15, 0.35) }),
-        draw(ctx, p) {
-            ctx.strokeStyle = `rgba(190, 205, 230, ${p.a})`;
-            ctx.lineWidth = 1;
+        count: 210,
+        spawn(w, h, scattered) {
+            const z = rand(0.1, 1);
+            return { z, x: rand(-50, w + 20), y: scattered ? rand(0, h) : rand(-60, -5), len: 7 + z * 17, vx: 0.8 + z * 1.2, vy: 5 + z * 8, a: 0.08 + z * 0.28, ground: h * rand(0.8, 1) };
+        },
+        draw(ctx, p, lit) {
+            ctx.globalAlpha = 1;
+            if (p.splash) {
+                const t = 1 - p.splash;
+                ctx.strokeStyle = `rgba(214, 226, 246, ${p.splash * 0.45})`;
+                ctx.lineWidth = 0.9;
+                ctx.beginPath();
+                ctx.ellipse(p.x, p.ground, 1 + t * 7 * p.z, 0.4 + t * 1.8 * p.z, 0, 0, TAU);
+                ctx.stroke();
+                return;
+            }
+            ctx.strokeStyle = `rgba(200, 214, 238, ${Math.min(0.8, p.a * (1 + lit))})`;
+            ctx.lineWidth = 0.5 + p.z * 0.9;
             ctx.beginPath();
             ctx.moveTo(p.x, p.y);
-            ctx.lineTo(p.x - p.vx * 2, p.y - p.len);
+            ctx.lineTo(p.x - p.len * p.vx / p.vy, p.y - p.len);
             ctx.stroke();
         }
     },
-    stars: {
-        count: 30,
-        spawn: (w, h) => ({ x: rand(0, w), y: rand(0, h * 0.6), r: rand(0.5, 1.4), vx: 0, vy: 0, a: rand(0.3, 0.9), t: rand(0, TAU) }),
-        color: p => `rgba(235, 230, 255, ${p.a * (0.4 + 0.6 * Math.abs(Math.sin(p.t)))})`,
-        shooting: true
-    },
+
     none: { count: 0 }
 };
 
+/** The odd shooting star. `state` persists between frames. */
+function shootingStar(ctx, w, h, dt, state) {
+    if (!state.star) {
+        if (Math.random() < 0.004 * dt) state.star = { x: rand(w * 0.3, w), y: rand(0, h * 0.25), life: 1 };
+        return;
+    }
+    const { star } = state;
+    const tail = ctx.createLinearGradient(star.x, star.y, star.x + 90, star.y - 30);
+    tail.addColorStop(0, `rgba(255, 255, 255, ${star.life})`);
+    tail.addColorStop(1, "rgba(200, 210, 255, 0)");
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = tail;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(star.x, star.y);
+    ctx.lineTo(star.x + 90, star.y - 30);
+    ctx.stroke();
+    stamp(ctx, softDot("255, 255, 255", 0.2), star.x, star.y, 5, star.life);
+    star.x -= 7 * dt;
+    star.y += 2.33 * dt;
+    star.life -= 0.022 * dt;
+    if (star.life <= 0) state.star = null;
+}
+
+// ---------- The system ----------
+
+/** Move a particle on by dt. Returns false once it is spent. */
+function advance(p, dt, w, h) {
+    if (p.splash) {
+        p.splash -= 0.07 * dt;
+        return p.splash > 0;
+    }
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    if (p.t !== undefined) p.t += 0.02 * dt;
+    if (p.vr) p.rot += p.vr * dt;
+    if (p.fade && (p.life -= p.fade * dt) <= 0) return false;
+    if (p.ground && p.y >= p.ground) p.splash = 1;
+    return p.y > -MARGIN && p.y < h + MARGIN && p.x > -MARGIN && p.x < w + MARGIN;
+}
+
 export function createParticles(canvas) {
     const ctx = canvas.getContext("2d");
-    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)");
     let preset = PRESETS.none;
     let particles = [];
-    let shooter = null;
-    let w = 0, h = 0, dpr = 1;
-    let raf = null;
+    let extraState = {};
+    let set = null, lamps = [];
+    let w = 0, h = 0;
 
-    /**
-     * Match the drawing buffer to the canvas's on-screen size. Ignore zero
-     * sizes (the canvas is hidden or mid-layout): a 0x0 buffer stretched over
-     * the stage paints as solid black in Chromium.
-     */
-    function resize() {
-        const cw = canvas.clientWidth;
-        const ch = canvas.clientHeight;
-        if (!cw || !ch) return false;
-        dpr = Math.min(window.devicePixelRatio || 1, 2);
-        w = cw;
-        h = ch;
-        canvas.width = Math.round(w * dpr);
-        canvas.height = Math.round(h * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        return true;
+    function placeLamps() {
+        if (!set || !w) return;
+        const { s, x, y } = coverTransform(set.view, w, h);
+        lamps = set.lights.map(l => ({ x: l.x * s + x, y: l.y * s + y, r: l.r * s * 1.5, strength: l.strength }));
     }
 
-    const sizeIsStale = () => canvas.clientWidth !== w || canvas.clientHeight !== h || canvas.width === 0;
+    /** How brightly the nearest lamp catches this particle. */
+    const litBy = p => lamps.reduce((best, l) => {
+        const d = Math.hypot(p.x - l.x, p.y - l.y);
+        return d < l.r ? Math.max(best, (1 - d / l.r) * l.strength) : best;
+    }, 0);
 
-    function step() {
-        if (sizeIsStale()) {
-            const wasEmpty = !w || !h;
-            if (resize() && wasEmpty) particles = particles.map(() => preset.spawn(w, h, true));
-        }
-        ctx.clearRect(0, 0, w, h);
-        for (let i = 0; i < particles.length; i++) {
-            const p = particles[i];
-            p.x += p.vx;
-            p.y += p.vy;
-            if (p.t !== undefined) p.t += 0.02;
-            if (p.vr) p.rot += p.vr;
-            const alive = preset.age ? preset.age(p) : true;
-            if (!alive || p.y < -30 || p.y > h + 30 || p.x < -60 || p.x > w + 60) {
-                particles[i] = preset.spawn(w, h, false);
-                if (preset === PRESETS.dust || preset === PRESETS.moondust) particles[i].y = rand(0, h);
-                continue;
-            }
-            if (preset.draw) {
-                preset.draw(ctx, p);
-            } else {
-                ctx.fillStyle = preset.color(p);
-                if (preset.glow) {
-                    ctx.shadowColor = ctx.fillStyle;
-                    ctx.shadowBlur = 6;
-                }
-                ctx.beginPath();
-                ctx.arc(p.x, p.y, p.r, 0, TAU);
-                ctx.fill();
-                ctx.shadowBlur = 0;
-            }
-        }
-        // The odd shooting star.
-        if (preset.shooting) {
-            if (!shooter && Math.random() < 0.004) shooter = { x: rand(w * 0.2, w), y: rand(0, h * 0.3), life: 1 };
-            if (shooter) {
-                const g = ctx.createLinearGradient(shooter.x, shooter.y, shooter.x + 60, shooter.y - 20);
-                g.addColorStop(0, `rgba(255,255,255,${shooter.life})`);
-                g.addColorStop(1, "rgba(255,255,255,0)");
-                ctx.strokeStyle = g;
-                ctx.lineWidth = 1.2;
-                ctx.beginPath();
-                ctx.moveTo(shooter.x, shooter.y);
-                ctx.lineTo(shooter.x + 60, shooter.y - 20);
-                ctx.stroke();
-                shooter.x -= 6;
-                shooter.y += 2;
-                shooter.life -= 0.025;
-                if (shooter.life <= 0) shooter = null;
-            }
-        }
-    }
+    const scatter = () => { particles = Array.from({ length: preset.count }, () => preset.spawn(w, h, true)); };
 
-    function loop() {
-        step();
-        raf = requestAnimationFrame(loop);
-    }
-
-    function stop() {
-        if (raf) cancelAnimationFrame(raf);
-        raf = null;
-    }
-
-    function start() {
-        stop();
-        if (!preset.count) {
+    const loop = canvasLoop(canvas, {
+        scale: () => Math.min(window.devicePixelRatio || 1, 2),
+        resize(nw, nh, scale) {
+            const wasEmpty = !w;
+            [w, h] = [nw, nh];
+            ctx.setTransform(scale, 0, 0, scale, 0, 0);
+            placeLamps();
+            if (wasEmpty) scatter();
+        },
+        draw(dt) {
+            ctx.globalAlpha = 1;
             ctx.clearRect(0, 0, w, h);
-            return;
+            particles.forEach((p, i) => {
+                if (advance(p, dt, w, h)) preset.draw(ctx, p, litBy(p));
+                else particles[i] = preset.spawn(w, h, false);
+            });
+            preset.extra?.(ctx, w, h, dt, extraState);
         }
-        if (reduced?.matches) {
-            step(); // one still frame
-            return;
+    });
+
+    return {
+        /** Show an ambience ("dust", "rain"…) in a set built by buildSet(). */
+        set(name, nextSet) {
+            set = nextSet;
+            placeLamps();
+            const next = PRESETS[name] || PRESETS.none;
+            if (next === preset) return;
+            preset = next;
+            extraState = {};
+            loop.fit();
+            ctx.clearRect(0, 0, w, h);
+            scatter();
+            loop.run(preset.count > 0);
         }
-        loop();
-    }
-
-    function set(name) {
-        const next = PRESETS[name] || PRESETS.none;
-        if (next === preset && particles.length) return;
-        preset = next;
-        resize();
-        particles = Array.from({ length: preset.count || 0 }, () => preset.spawn(w, h, true));
-        start();
-    }
-
-    new ResizeObserver(() => { if (resize() && !raf) start(); }).observe(canvas);
-    document.addEventListener("visibilitychange", () => (document.hidden ? stop() : start()));
-
-    return { set };
+    };
 }

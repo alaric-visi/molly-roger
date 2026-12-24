@@ -1,52 +1,8 @@
-// Breadcrumb trail + the full Journey overlay. Both let you leap back to an
-// earlier step via the onJump callback.
+// The Journey overlay: every step so far, each one a way back via onJump.
 import { els, escapeHtml } from "./dom.js";
 
 export function sceneLabel(sceneId) {
     return sceneId.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
-}
-
-const MAX_CRUMBS = 5;
-const arrow = () => {
-    const a = document.createElement("span");
-    a.className = "breadcrumb-arrow";
-    a.innerHTML = '<i class="fas fa-chevron-right"></i>';
-    return a;
-};
-
-export function renderBreadcrumbs(steps, { onJump, onShowAll }) {
-    const root = els.breadcrumbs;
-    root.innerHTML = "";
-    if (!steps.length) return;
-
-    const start = Math.max(0, steps.length - MAX_CRUMBS);
-
-    if (start > 0) {
-        const more = document.createElement("button");
-        more.type = "button";
-        more.className = "breadcrumb-more";
-        more.textContent = `+${start} earlier…`;
-        more.title = "See your full journey";
-        more.addEventListener("click", onShowAll);
-        root.append(more, arrow());
-    }
-
-    for (let idx = start; idx < steps.length; idx++) {
-        const step = steps[idx];
-        const isCurrent = idx === steps.length - 1;
-        const chip = document.createElement(isCurrent ? "span" : "button");
-        chip.className = "breadcrumb-item" + (isCurrent ? " current" : "");
-        chip.textContent = sceneLabel(step.sceneId);
-        if (step.choiceText) chip.title = `You chose: "${step.choiceText}"`;
-        if (!isCurrent) {
-            chip.type = "button";
-            chip.addEventListener("click", () => onJump(idx));
-        } else {
-            chip.setAttribute("aria-current", "step");
-        }
-        root.appendChild(chip);
-        if (!isCurrent) root.appendChild(arrow());
-    }
 }
 
 export function renderJourneyList(steps, { onJump }) {

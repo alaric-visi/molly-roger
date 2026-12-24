@@ -1,8 +1,9 @@
 // The start screen: key art, Continue / New game, and the things that carry
 // across runs (endings found, codex). Shown at boot and from the header title.
 import { els, escapeHtml } from "./dom.js";
-import { buildSet } from "../stage/art/locations.js";
-import { portraits } from "../stage/art/portraits.js";
+import { buildSet } from "../stage/art/sets/index.js";
+import { portrait } from "../stage/art/portraits/index.js";
+import { createAtmosphere } from "../stage/atmosphere.js";
 import { scenes, acts, endingIds, codex, characters } from "../story/index.js";
 
 let open = false;
@@ -13,8 +14,10 @@ export const isHomeOpen = () => open;
 function drawArt() {
     if (artDrawn) return;
     artDrawn = true;
-    els.homeScenery.innerHTML = buildSet("conceptual_seas");
-    els.homeFigure.innerHTML = portraits["Molly Roger"];
+    const art = buildSet("key_art");
+    els.homeScenery.innerHTML = art.html;
+    createAtmosphere(els.homeAtmosphere).set(art);
+    els.homeFigure.innerHTML = portrait("Molly Roger");
     els.homeFigure.style.color = characters["Molly Roger"].color;
 }
 

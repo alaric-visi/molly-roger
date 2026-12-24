@@ -10,8 +10,8 @@ import { parseCondition, conditionsInText } from "../src/engine/conditions.js";
 import { unknownTokens } from "../src/engine/text.js";
 import { dialogueTags, validTag } from "../src/engine/dialogue.js";
 import { createState, view, SET_PIECES } from "../src/engine/rules.js";
-import { sets } from "../src/stage/art/locations.js";
-import { portraits, MOODS } from "../src/stage/art/portraits.js";
+import { sets } from "../src/stage/art/sets/index.js";
+import { portraits, MOODS } from "../src/stage/art/portraits/index.js";
 import { AMBIENCES } from "../src/story/locations.js";
 
 const errors = [];
@@ -205,7 +205,7 @@ for (const [id, scene] of Object.entries(scenes)) {
     }
 }
 
-// Act objectives (sidebar "Current aim") and the crew list.
+// Act objectives (menu "Current aim") and the crew list.
 for (const [n, act] of Object.entries(acts)) {
     const objectives = act.objectives || [];
     if (!objectives.length) warn(`act ${n}`, "has no objectives");

@@ -7,7 +7,7 @@ import {
     codex, CODEX_SECTIONS
 } from "../story/index.js";
 import { applyTokens, typeset } from "../engine/text.js";
-import { endingCard, cardBack } from "../stage/art/endingCards.js";
+import { endingCard, cardBack } from "../stage/art/cards/index.js";
 
 // ---------- endings gallery ----------
 
@@ -117,7 +117,6 @@ export function wireSettings({ onEditPlayer }) {
     els.settingsSound.addEventListener("change", () => updateSettings({ sound: els.settingsSound.checked }));
     els.settingsVolume.addEventListener("input", () => updateSettings({ volume: Number(els.settingsVolume.value) }));
     els.settingsEditPlayer.addEventListener("click", onEditPlayer);
-    els.settingsLink.addEventListener("click", () => openOverlay(els.settingsOverlay));
 }
 
 // ---------- satchel ----------

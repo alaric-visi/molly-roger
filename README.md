@@ -1,10 +1,20 @@
 # The Ghost of Molly Roger
 
-> ### **[Play the Live Game &rarr; [https://archive.mikehiggins.me.uk/notes/games-26/molly-roger/](https://archive.mikehiggins.me.uk/games/molly-roger/)](https://archive.mikehiggins.me.uk/games/molly-roger/)**
+> ### **[Play the Live Game &rarr; https://archive.mikehiggins.me.uk/games/molly-roger/](https://archive.mikehiggins.me.uk/games/molly-roger/)**
 
 A branching narrative game and interactive Victorian paper theatre set in London, 1845, based on the SCP Foundation tale [*"The Ghost of Molly Roger"*](https://scp-wiki.wikidot.com/the-ghost-of-molly-roger) by psul. Licensed under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) (see [`LICENSE`](LICENSE)).
 
-Built with vanilla ES modules and Vite, the project features a zero-DOM pure rules engine, 114 scenes across six acts, 17 endings (including a New Game+ meta-ending), four playable canvas/SVG mini-games ("set pieces"), a procedural Web Audio API sound synthesizer, layered parallax SVG stage art, a static story-graph linter, and a Monte Carlo playthrough simulator.
+Built with vanilla ES modules and Vite, the project features a zero-DOM pure rules engine, 114 scenes across six acts, 17 endings (including a New Game+ meta-ending), four playable canvas/SVG mini-games ("set pieces"), a procedural Web Audio API sound synthesizer, a full-screen paginated Victorian paper theatre stage with layered parallax SVG art, WebGL atmospheric lighting/fog, a static story-graph linter, and a Monte Carlo playthrough simulator.
+
+## Screenshots
+
+| Start Screen | Act I — Awakening |
+| :---: | :---: |
+| ![Start screen showing key art of Molly Roger and her ship over London](docs/screenshots/home.png) | ![Act I in the Ridgewell Lecture Hall with Molly Roger, Professor Worthington, paginated story text, and branching choices](docs/screenshots/act1-molly.png) |
+
+| Interactive Set Piece — *The Examination* | Menu Drawer & State of Mind |
+| :---: | :---: |
+| ![The Examination interactive set piece overlay in the lecture hall](docs/screenshots/setpiece-exam.png) | ![Slide-over menu drawer showing act progress, Codex, Satchel, relationships, Self, and Vane's ledger](docs/screenshots/menu-drawer.png) |
 
 ---
 
@@ -51,7 +61,7 @@ npm run build
 # Serve the compiled production build in dist/ locally
 npm run preview
 
-# Run the Node test suite (27 engine, dialogue, condition, and story integrity tests)
+# Run the Node test suite (engine, dialogue, condition, story integrity and artwork tests)
 npm test
 
 # Validate scene graph reachability, conditions, tokens, dialogue tags, and SVG sets
@@ -74,7 +84,7 @@ npm run simulate -- 100000 --explore
 The codebase is strictly divided into four layers so that the story data and rules engine can run headlessly in Node.js for testing, linting, and Monte Carlo simulation:
 
 ```
-index.html                     App shell, HUD sidebar, and modal overlays (About, Story, Journey, Codex, Satchel, Settings)
+index.html                     App shell: full-screen stage, story panel, top bar, menu drawer, and modal overlays (About, Story, Journey, Codex, Satchel, Settings)
 src/
   main.js                      Entry point: binds DOM controls, keyboard shortcuts, theme watcher, and audio unlock
   game.js                      Stateful runtime controller: navigation, typewriter orchestration, set pieces, and persistence
@@ -82,11 +92,12 @@ src/
     rules.js                   State creation, effect application, choice filtering, snapshots, rewind, and New Game+
     conditions.js              Condition expression parser/evaluator, locked-choice hint generator, and [[if]] preprocessor
     text.js                    Player token interpolation ({name}, {lass}, pronouns), smart typography, and HTML escaping
+    pages.js                   Splits a scene into short pages of whole paragraphs
     dialogue.js                Heuristic quote parser and speaker attribution (@speaker: tags and narrative context)
     save.js                    Versioned save/load (SAVE_VERSION = 5), migration pipeline, and localStorage/memory fallback
   story/                       Declarative narrative data
     index.js                   Merges scene modules, normalises defaults, and injects "Play Again" on endings
-    acts.js                    Act definitions, dynamic sidebar objectives, and Act IV crew roster mapping
+    acts.js                    Act definitions, dynamic objectives, and Act IV crew roster mapping
     characters.js              Character metadata, palette colours, aliases, and relationship bar config
     locations.js               24 locations mapped to SVG stage sets, realms, and particle ambiences
     items.js                   7 carryable Satchel items with Font Awesome icons and descriptions
@@ -104,20 +115,28 @@ src/
       act3.js                  Act 6 (Act V - The Old Bank): The merger ritual and Act V endings
       endings.js               All 17 ending scenes
   stage/                       Illustration panel
-    stage.js                   DOM controller for parallax flats, realm curtains, cast silhouettes, and ending cards
-    particles.js               HTML5 Canvas particle engine (dust, moondust, dream, letters, embers, rain, stars)
+    stage.js                   DOM controller: scenery crossfades, parallax, realm curtains, cast, ending cards
+    atmosphere.js              WebGL air: fog lit by each set's lamps, light shafts, aurora (optional; hides itself if unsupported)
+    particles.js               Canvas particles with depth of field (dust, moondust, dream, letters, embers, rain, stars)
+    canvasLoop.js              Shared animation loop: sizing, pausing, reduced motion
     art/
-      kit.js                   Reusable SVG primitives (arch windows, gas lamps, bookshelves, ships, waves, silhouettes)
-      locations.js             Layered SVG set builders for every location and variant
-      portraits.js             Cut-paper profile silhouettes with 7 mood postures and rim lighting
-      endingCards.js           17 bespoke tarot-style SVG cards for the Endings gallery
+      kit.js                   Set-builder's workbench: gradients, parallax layers, lights
+      svg.js, random.js        SVG primitives and seeded randomness
+      textures.js              Paper, plaster, wood, stone, cloth and engraving-hatch patterns, painted at load
+      architecture.js, nature.js, props.js, figures.js, ship.js   Reusable scenery pieces
+      sets/                    One builder per location (institution, neutral, dream) plus the start screen's key art
+      portraits/               Shared face anatomy, wardrobe, and the nine characters
+      cards/                   Tarot frame and 17 ending pictures
   audio/
     audio.js                   Procedural Web Audio API synthesizer (realm drone beds, weather ambiences, UI/set-piece SFX)
   ui/                          Browser UI components
     dom.js                     Centralised registry of DOM element IDs and HTML escaping helpers
     home.js                    Title screen controller (Continue, New Game, Endings ribbon)
-    hud.js                     Sidebar status bars, Vane's tally-mark ledger, act track, crew icons, and change chips
-    journey.js                 Breadcrumb bar and full Journey history modal for rewinding state
+    reader.js                  Turns those pages: skip, continue, back
+    attention.js               Decides what deserves an alert in the top bar (danger, new finds, endings)
+    menu.js                    Top bar and menu drawer: alerts, fading while you read, hiding the words
+    hud.js                     Menu status bars, Vane's tally-mark ledger, act track, crew icons, and change chips
+    journey.js                 Full Journey history modal for rewinding state
     overlays.js                Accessible modal dialog manager (focus trapping, Escape handling, aria-hidden)
     panels.js                  Character setup form, Satchel, Endings gallery, Codex tabs, and confirmation dialog
     presentation.js            Act curtain transitions and ending summary cards
@@ -134,10 +153,25 @@ src/
 tools/
   story-lint.js                Static analysis of scene graph, conditions, tokens, dialogue tags, and SVG builders
   simulate.js                  Monte Carlo simulator (random & exploratory agents)
+  art-gallery.html, .js        Dev-only gallery viewer for all sets, cast portraits, moods, and ending cards
   make-og-image.py             Pillow script to generate public/og-image.png
 tests/
-  engine.test.js               Node test runner suite
+  engine.test.js               Rules, conditions, saves and dialogue
+  art.test.js                  Every set, portrait and card draws
+  layout.test.js               Paging and top-bar alerts
 ```
+
+### Page layout
+
+The picture fills the window. Everything else sits over it and appears only when it is needed:
+
+- **Words** are low on the left, one short page at a time; **choices** arrive low on the right on the last page. Three or more locked choices fold into "N paths closed to you".
+- **A new place** gets a moment to itself, with its name across the picture, before the people and the words come in.
+- **The top bar** names the place and holds one Menu button. An alert joins it only for a reason (`src/ui/attention.js`), and the bar fades while you read.
+- **The menu drawer** holds the aim, act progress, relationships, crew, satchel, codex, journey, endings and settings, and leaves out sections that are empty.
+- **Keys:** `Space` continue, `←` previous page, `1`–`9` choose, `H` hide the words, `M` menu.
+
+Screens at least 640px wide and 5:4 or wider use one fixed screen; anything taller puts the picture on top and slides the words up over it (`src/styles/layout.css`).
 
 ### Runtime Turn & Rendering Lifecycle
 
@@ -162,9 +196,9 @@ flowchart TD
 
     Snapshot --> RenderScene["render(scene, changes)"]
     RenderScene --> StageUpdate["stage.renderStage() + audio.setScene(realm, ambience)"]
-    RenderScene --> HUDUpdate["hud.renderStatus(), renderRelationships(), renderProgress(), renderChanges()"]
-    RenderScene --> Typewriter["typewriter.typeText(linesFor(text, scene)) + showChoicesWaiting()"]
-    Typewriter -->|"Complete or Space/Click Skip"| RenderChoices["renderChoices(): choicesFor(scene, state, { setPieces })"]
+    RenderScene --> HUDUpdate["hud.renderStatus(), renderRelationships(), renderProgress(), renderMenu()"]
+    RenderScene --> Reader["reader.read(paginate(linesFor(text, scene)))"]
+    Reader -->|"Last page finished or Space skip"| RenderChoices["renderChoices(): choicesFor(scene, state, { setPieces })"]
 
     RenderChoices -->|"Player clicks choice or presses 1-9"| Choose["choose(index)"]
     Choose --> IsPlayAgain{"choice.playAgain?"}
@@ -502,7 +536,7 @@ flowchart TD
 
 ### All 17 Endings Reference
 
-Every ending scene in [`src/story/scenes/endings.js`](src/story/scenes/endings.js) has a bespoke tarot card in [`src/stage/art/endingCards.js`](src/stage/art/endingCards.js) and a gallery hint. Unless `epilogue: false` is set, matching character epilogues from [`src/story/epilogues.js`](src/story/epilogues.js) are dynamically appended after a `✦` divider.
+Every ending scene in [`src/story/scenes/endings.js`](src/story/scenes/endings.js) has a bespoke tarot card in [`src/stage/art/cards/pictures.js`](src/stage/art/cards/pictures.js) and a gallery hint. Unless `epilogue: false` is set, matching character epilogues from [`src/story/epilogues.js`](src/story/epilogues.js) are dynamically appended after a `✦` divider.
 
 | # | Scene ID | Title | Act Reached | Realm | How to Unlock |
 |---|---|---|---|---|---|
@@ -550,7 +584,7 @@ Every ending scene in [`src/story/scenes/endings.js`](src/story/scenes/endings.j
     items: [],                    // String IDs declared in src/story/items.js
     counters: {},                 // Named integer counters, e.g. { term: 3, allies: 4 }
     visited: [],                  // Scene IDs whose first-visit entry effects have already fired
-    journeySteps: [               // Full history for breadcrumbs & non-destructive rewind
+    journeySteps: [               // Full history for the Journey & non-destructive rewind
         {
             sceneId: "prologue_exam",
             choiceText: null,
@@ -569,7 +603,7 @@ Every ending scene in [`src/story/scenes/endings.js`](src/story/scenes/endings.j
 ```
 
 - **First-Visit Scene Effects vs. Choice Effects**: When `enterScene(state, scene, choiceText)` is called, scene-level effects (`relationshipChanges`, `psychicChange`, `selfChange`, `suspicionChange`, `setFlags`, `addItems`, `counters`) are applied **only if `!state.visited.includes(scene.id)`**. This prevents players from farming stats by looping through hub scenes (`term_hub`, `crew_muster`). Choice-level effects (`applyChoice`) are applied every time the choice is picked.
-- **Non-Destructive Rewind (`rewindTo(state, index)`)**: Clicking any breadcrumb or step in the Journey overlay restores the exact snapshot recorded at the end of `enterScene` for that step and truncates `journeySteps` to `index + 1`, while preserving meta-progression (`discoveredEndings`, `codex`, `runs`, `player`).
+- **Non-Destructive Rewind (`rewindTo(state, index)`)**: Clicking any step in the Journey overlay restores the exact snapshot recorded at the end of `enterScene` for that step and truncates `journeySteps` to `index + 1`, while preserving meta-progression (`discoveredEndings`, `codex`, `runs`, `player`).
 
 ### Variables, Stats & Path Computation
 
@@ -647,10 +681,12 @@ When a choice includes `setPiece: "<name>"`, picking it mounts an interactive mi
 
 ### Victorian Paper Theatre Stage (`src/stage/`)
 
-- **Layered Parallax Scenery (`src/stage/art/locations.js`, `kit.js`)**: Each location is built from SVG `<g class="flat" data-depth="...">` layers (`depth` from `0.05` sky backdrop to `0.90` foreground frame). Pointer movement across `#stage` translates each layer proportionally to its depth.
+- **Layered Parallax Scenery (`src/stage/art/sets/`, `kit.js`)**: `buildSet(name, variant)` returns `{ html, view, lights, air }`. Each parallax layer is its own `<svg class="layer" data-depth="...">` (from about `0.05` for the sky to `0.8` in the foreground), and animated parts sit in a separate SVG above it, so a flickering flame never repaints the scenery. Pointer movement across `#stage` translates each layer in proportion to its depth.
+- **Atmosphere (`src/stage/atmosphere.js`)**: One WebGL quad draws drifting fog, light shafts and aurora, lit by the `lights` and `air` each set declares. It lowers its resolution on slow machines, then switches itself off; without WebGL the scene is simply drawn without fog.
 - **Realm Transitions (`src/stage/stage.js`)**: Moving between locations triggers a realm-specific curtain (`institution`: dark ink wipe; `dream`: violet chromatic tear; `neutral`: warm lamplight crossfade).
-- **Cast Silhouettes (`src/stage/art/portraits.js`)**: Characters render as cut-paper profile silhouettes lit by their signature colour (`--speaker`). Up to two characters can stand on stage (`left`, `right`, or `center`), with 7 mood modifiers (`neutral`, `pleased`, `angry`, `afraid`, `sad`, `stern`, `thoughtful`) that adjust posture and rim light. Non-speaking characters step back into shadow.
-- **Particle Canvas (`src/stage/particles.js`)**: A `requestAnimationFrame` canvas overlay draws location-appropriate atmospheric particles (`dust`, `moondust`, `dream`, `letters`, `embers`, `rain`, `stars`), pausing automatically when the browser tab is hidden or `prefers-reduced-motion` is active.
+- **Cast (`src/stage/art/portraits/`)**: Nine characters share one parameterised profile (`anatomy.js`) and are dressed in `wardrobe.js`. The 7 moods (`neutral`, `pleased`, `angry`, `afraid`, `sad`, `stern`, `thoughtful`) change brow, eyelid, mouth, posture and rim light entirely in CSS. Non-speaking characters step back into shadow.
+- **Particles (`src/stage/particles.js`)**: Location-appropriate particles (`dust`, `moondust`, `dream`, `letters`, `embers`, `rain`, `stars`) with depth, which brighten as they drift past the set's lamps. Both canvases rest when the tab is hidden or the start screen covers them, and hold one still frame under `prefers-reduced-motion`.
+- **Art gallery (`tools/art-gallery.html`, dev only)**: With `npm run dev` running, open `/tools/art-gallery.html?show=sets|cast|moods|cards` to see every drawing at once. `tests/art.test.js` checks that each one builds cleanly.
 
 ### Procedural Web Audio Synthesizer (`src/audio/audio.js`)
 

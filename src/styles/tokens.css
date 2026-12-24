@@ -47,16 +47,14 @@
 
     --radius: 10px;
     --radius-sm: 6px;
-    --stage-ratio: 800 / 300;
-    --header-h: 52px;
+    --theatre: #07060a;    /* what surrounds the picture, in either theme */
+    --glow: #5eead4;       /* the realm accent at its brightest, for use over the picture */
 
     /* Realm defaults (neutral: teal) */
     --accent: #2dd4bf;
     --accent-2: #5eead4;
     --accent-glow: rgba(45, 212, 191, 0.14);
     --accent-ink: #042f2e;
-
-    --paper-bg: var(--surface);
     --paper-ink: var(--ink);
     --paper-border: var(--rule);
     --paper-margin: transparent;
@@ -69,19 +67,19 @@ body {
 }
 
 body[data-theme="institution"] {
+    --glow: #e0b84a;
     --accent: #e0b84a;
     --accent-2: #C9A227;
     --accent-glow: rgba(224, 184, 74, 0.13);
     --accent-ink: #1c1405;
-    --paper-bg: linear-gradient(180deg, rgba(224, 184, 74, 0.04), transparent 60%), var(--surface);
 }
 
 body[data-theme="dream"] {
+    --glow: #b9a3ff;
     --accent: #a78bfa;
     --accent-2: #3FD6FF;
     --accent-glow: rgba(167, 139, 250, 0.16);
     --accent-ink: #1e1036;
-    --paper-bg: linear-gradient(180deg, rgba(167, 139, 250, 0.06), transparent 60%), var(--surface);
 }
 
 /* ---------- Light ---------- */
@@ -105,17 +103,14 @@ body.light-mode {
     --accent: #0f766e;
     --accent-glow: rgba(15, 118, 110, 0.1);
     --accent-ink: #ffffff;
-    --paper-bg: var(--surface);
 }
 
 body.light-mode[data-theme="institution"] {
     --accent: #8a6a12;
     --accent-glow: rgba(138, 106, 18, 0.1);
-    --paper-bg: linear-gradient(180deg, rgba(138, 106, 18, 0.05), transparent 60%), var(--surface);
 }
 
 body.light-mode[data-theme="dream"] {
     --accent: #6d28d9;
     --accent-glow: rgba(109, 40, 217, 0.09);
-    --paper-bg: linear-gradient(180deg, rgba(109, 40, 217, 0.05), transparent 60%), var(--surface);
 }

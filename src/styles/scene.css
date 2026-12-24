@@ -1,23 +1,28 @@
 /* ==========================================================================
-   The story card, choices and the sidebar HUD
+   The story panel, choices, and what the menu drawer shows about the run
    ========================================================================== */
 
 .story-card {
-    position: relative;
-    background: var(--paper-bg);
-    border: 1px solid var(--rule);
-    border-top: 2px solid var(--accent);
-    border-radius: var(--radius);
-    padding: 16px 20px 12px;
-    transition: border-color 0.5s ease;
+    padding: 20px 24px 16px;
+    color: var(--ink);
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    border: 1px solid var(--rule-strong);
+    border-radius: 14px;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+    transition: opacity 0.5s ease, translate 0.5s ease;
+}
+
+/* A new place: the panel waits below until the words begin. */
+.story-card:has(.scene-text:empty) {
+    opacity: 0;
+    translate: 0 16px;
 }
 
 .scene-text {
-    max-width: 76ch;
-    min-height: 4em;
+    max-width: 68ch;
     font-family: var(--font-body);
-    font-size: 0.97rem;
-    line-height: 1.65;
+    font-size: clamp(1.0625rem, 0.85rem + 0.24vw, 1.3rem);
+    line-height: 1.6;
     color: var(--paper-ink);
     white-space: pre-line;
     text-wrap: pretty;
@@ -86,16 +91,50 @@ body.light-mode .speaker-tag {
     color: var(--accent);
 }
 
-.skip-hint {
-    font-family: var(--font-ui);
-    font-size: var(--text-xs);
-    color: var(--ink-faint);
-    padding-top: 8px;
-    visibility: hidden;
+/* ---------- Turning pages ---------- */
+.page-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 40px;
+    margin-top: 8px;
 }
 
-.skip-hint.visible {
-    visibility: visible;
+/* One short page needs no controls. */
+.page-bar:has(.page-count:empty):has(.page-next[hidden]) { display: none; }
+
+.page-count {
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-faint);
+}
+
+.page-back,
+.page-next {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 36px;
+    font-weight: 500;
+    color: var(--ink-soft);
+    background: none;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: color 0.15s, border-color 0.15s, background 0.3s;
+}
+
+.page-back { width: 36px; margin-left: -10px; }
+.page-next { margin-left: auto; padding: 0 16px; }
+.page-next i { font-size: 0.75em; }
+.page-back:hover,
+.page-next:hover { color: var(--ink); border-color: var(--rule-strong); }
+
+.page-next.ready {
+    color: var(--accent);
+    background: var(--accent-glow);
+    border-color: color-mix(in srgb, var(--accent) 45%, transparent);
 }
 
 /* ---------- Choices ---------- */
@@ -123,8 +162,8 @@ body.light-mode .speaker-tag {
     font-weight: 500;
     line-height: 1.4;
     color: var(--ink);
-    background: var(--surface);
-    border: 1px solid var(--rule);
+    background: color-mix(in srgb, var(--surface) 94%, transparent);
+    border: 1px solid var(--rule-strong);
     border-radius: var(--radius);
     cursor: pointer;
     transition: border-color 0.15s, background 0.15s, transform 0.15s;
@@ -184,15 +223,14 @@ body.light-mode .speaker-tag {
 }
 
 .choice-btn.locked {
-    opacity: 0.55;
+    color: var(--ink-soft);
     cursor: not-allowed;
     border-style: dashed;
-    background: transparent;
 }
 
 .choice-btn.locked:hover {
-    border-color: var(--rule);
-    background: transparent;
+    border-color: var(--rule-strong);
+    background: var(--surface);
 }
 
 .choice-btn.locked .choice-number {
@@ -200,6 +238,24 @@ body.light-mode .speaker-tag {
     background: transparent;
     border-color: var(--rule);
 }
+
+.closed-paths { display: grid; }
+.closed-paths[open] summary { margin-bottom: 6px; }
+.closed-paths .choice-btn + .choice-btn { margin-top: 6px; }
+
+.closed-paths summary {
+    justify-self: start;
+    padding: 8px 14px;
+    font-weight: 500;
+    color: #d4d4d8;
+    list-style: none;
+    background: rgba(12, 10, 18, 0.72);
+    border-radius: 999px;
+    cursor: pointer;
+}
+
+.closed-paths summary::-webkit-details-marker { display: none; }
+.closed-paths summary:hover { color: #fff; }
 
 .choice-hint {
     font-family: var(--font-ui);
@@ -314,165 +370,70 @@ body.light-mode .speaker-tag {
     transform: rotate(-28deg);
 }
 
-/* ---------- What changed ---------- */
-.changes-strip {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 5px;
-}
-
+/* ---------- What changed: chips over the picture (placed in layout.css) ---------- */
 .change-chip {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    font-family: var(--font-ui);
-    font-size: var(--text-xs);
-    padding: 3px 8px;
+    gap: 8px;
+    padding: 5px 12px;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: #f4f4f5;
+    background: rgba(12, 10, 18, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.16);
     border-radius: 999px;
-    border: 1px solid var(--rule);
-    background: color-mix(in srgb, var(--ink) 3%, transparent);
-    color: var(--ink-soft);
-    animation: fade-in 0.4s ease both;
+    animation: change-chip 6s ease both;
 }
 
-.change-chip .relationship-dot { margin-right: 0; width: 6px; height: 6px; }
-.change-chip.up { border-color: color-mix(in srgb, var(--good) 40%, transparent); color: var(--good); }
-.change-chip.down { border-color: color-mix(in srgb, var(--bad) 40%, transparent); color: var(--bad); }
-.change-chip.item { border-color: color-mix(in srgb, var(--accent) 40%, transparent); color: var(--accent); }
-.change-chip.note { border-style: dashed; }
+.change-chip .avatar { margin: -1px 0 -1px -8px; width: 28px; height: 28px; }
+.change-chip.up { color: #6ee7b7; }
+.change-chip.down { color: #fca5a5; }
 
-/* ==========================================================================
-   Desktop: stage, text and choices share one screen
-   ========================================================================== */
-@media (min-width: 1024px) {
-    .stage {
-        flex: none;
-        aspect-ratio: auto;
-        height: clamp(170px, 33vh, 380px);
-    }
-
-    /* The text scrolls inside its card if a scene is long. */
-    .story-card {
-        flex: 1 1 auto;
-        min-height: 110px;
-        overflow-y: auto;
-        scrollbar-width: thin;
-    }
-
-    .choices-container {
-        flex: none;
-        max-height: 40vh;
-        overflow-y: auto;
-        scrollbar-width: thin;
-    }
+.change-chip.aim {
+    display: block;
+    padding: 10px 14px;
+    line-height: 1.45;
+    border-radius: var(--radius);
+    animation-duration: 9s;
 }
 
-/* Wide screens: the stage across the top, then the story and the choices
-   side by side, so the choices are always in view. */
-@media (min-width: 1200px) {
-    .play {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
-        grid-template-rows: auto auto auto minmax(0, 1fr);
-        grid-template-areas:
-            "trail  trail"
-            "banner banner"
-            "stage  stage"
-            "story  choices";
-        align-content: stretch;
-    }
+.change-chip .objective-label { color: var(--glow); }
 
-    .trail-bar { grid-area: trail; }
-    .continue-banner { grid-area: banner; }
-    .stage { grid-area: stage; height: clamp(170px, 28vh, 340px); }
-    .story-card { grid-area: story; min-height: 0; }
+/* Wait for the title card of a new place to clear. */
+.arriving ~ .changes-strip .change-chip { animation-delay: 1.8s; }
 
-    .choices-container {
-        grid-area: choices;
-        max-height: none;
-        min-height: 0;
-        align-content: start;
-        overflow-y: auto;
-    }
+@keyframes change-chip {
+    0% { opacity: 0; transform: translateX(16px); }
+    7%, 88% { opacity: 1; transform: none; }
+    100% { opacity: 0; visibility: hidden; }
+}
 
-    /* While a set piece plays it gets the whole lower area. */
-    .play:has(.setpiece) {
-        grid-template-areas:
-            "trail   trail"
-            "banner  banner"
-            "stage   stage"
-            "choices choices";
-    }
-
-    .play:has(.setpiece) .story-card {
-        display: none;
-    }
-
-    .scene-text {
-        max-width: 80ch;
-    }
+/* No fading in and out: they simply stay until the next scene. */
+@media (prefers-reduced-motion: reduce) {
+    .change-chip { animation: none; }
 }
 
 @media (max-width: 760px) {
-    .story-card {
-        padding: 14px 14px 10px;
-    }
-
-    .scene-text {
-        font-size: 0.95rem;
-    }
-}
-
-/* Shorter screens: give the words more of the height. */
-@media (min-width: 1200px) and (max-height: 940px) {
-    .stage { height: clamp(150px, 24vh, 300px); }
-}
-
-@media (min-width: 1200px) and (max-height: 820px) {
-    .stage { height: clamp(140px, 21vh, 260px); }
-    .play { gap: 8px; padding-top: 8px; }
-    .story-card { padding: 12px 16px 8px; }
+    .story-card { padding: 16px 16px 8px; }
+    .scene-text { font-size: 1rem; }
 }
 
 /* ==========================================================================
-   Sidebar: progress, current aim, crew, what you carry
+   Menu drawer: progress, current aim, crew
    ========================================================================== */
-.panel-label-row {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 8px;
-}
-
 .progress-act,
 .crew-count {
-    letter-spacing: 0.04em;
-    text-transform: none;
-    color: var(--ink-soft);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: var(--ink-faint);
 }
-
-.panel-link {
-    font: inherit;
-    letter-spacing: 0.04em;
-    text-transform: none;
-    color: var(--accent);
-    background: none;
-    border: none;
-    padding: 0;
-    cursor: pointer;
-}
-
-.panel-link:hover { text-decoration: underline; }
 
 .act-track {
     list-style: none;
     display: grid;
     grid-template-columns: repeat(6, 1fr);
     gap: 4px;
-    margin: 0 0 10px;
+    margin: 0 0 6px;
     padding: 0;
 }
 
@@ -504,7 +465,7 @@ body.light-mode .speaker-tag {
 
 .act-short {
     font-family: var(--font-ui);
-    font-size: 0.625rem;
+    font-size: var(--text-xs);
     text-align: center;
     color: var(--ink-faint);
 }
@@ -512,7 +473,8 @@ body.light-mode .speaker-tag {
 .act-step.current .act-short { color: var(--accent); }
 
 .objective {
-    font-size: var(--text-sm);
+    margin-bottom: 14px;
+    font-size: var(--text-md);
     line-height: 1.5;
     color: var(--ink);
 }
@@ -522,30 +484,14 @@ body.light-mode .speaker-tag {
 .objective-label {
     display: block;
     margin-bottom: 2px;
-    font-family: var(--font-ui);
-    font-size: 0.625rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--ink-faint);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--accent);
 }
 
 /* Crew avatars */
-.crew-panel:has(.crew-list:empty),
-.carried-panel:has(.carried-list:empty) {
-    display: none;
-}
-
-.crew-list,
-.carried-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-}
-
 .crew-list {
+    list-style: none;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px 10px;
@@ -592,177 +538,4 @@ body.light-mode .speaker-tag {
     grid-column: 1 / -1;
     font-size: var(--text-sm);
     color: var(--ink-faint);
-}
-
-/* Carried items */
-.carried-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    max-width: 100%;
-    padding: 4px 9px;
-    font-family: var(--font-body);
-    font-size: 0.75rem;
-    color: var(--ink-soft);
-    background: color-mix(in srgb, var(--ink) 3%, transparent);
-    border: 1px solid var(--rule);
-    border-radius: 999px;
-    cursor: pointer;
-    transition: border-color 0.15s, color 0.15s;
-}
-
-.carried-chip i {
-    color: var(--accent);
-    font-size: 0.85em;
-}
-
-.carried-chip:hover,
-.carried-chip:focus-visible {
-    color: var(--ink);
-    border-color: color-mix(in srgb, var(--accent) 50%, transparent);
-}
-
-/* ==========================================================================
-   Choices area while the scene is still being written: placeholder cards
-   with a soft shimmer, a "something's coming" pulse, and a skip button.
-   ========================================================================== */
-.choices-waiting {
-    display: grid;
-    gap: 6px;
-    align-content: start;
-    animation: fade-in 0.4s ease both;
-}
-
-.waiting-head {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 2px 2px 6px;
-    font-family: var(--font-ui);
-    font-size: var(--text-xs);
-    letter-spacing: 0.04em;
-    color: var(--ink-faint);
-}
-
-.waiting-dots {
-    display: inline-flex;
-    gap: 4px;
-}
-
-.waiting-dots i {
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: var(--accent);
-    animation: waiting-dot 1.2s ease-in-out infinite;
-}
-
-.waiting-dots i:nth-child(2) { animation-delay: 0.15s; }
-.waiting-dots i:nth-child(3) { animation-delay: 0.3s; }
-
-@keyframes waiting-dot {
-    0%, 80%, 100% { opacity: 0.25; transform: translateY(0); }
-    40% { opacity: 1; transform: translateY(-3px); }
-}
-
-.waiting-card {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-height: 44px;
-    padding: 9px 14px 9px 10px;
-    border: 1px dashed color-mix(in srgb, var(--accent) 22%, var(--rule));
-    border-radius: var(--radius);
-    background: color-mix(in srgb, var(--surface) 60%, transparent);
-    overflow: hidden;
-    animation: waiting-breathe 2.4s ease-in-out infinite;
-    animation-delay: calc(var(--i) * 0.25s);
-}
-
-/* the number badge and a line of "text" */
-.waiting-card span:first-child {
-    flex-shrink: 0;
-    width: 24px;
-    height: 24px;
-    border-radius: var(--radius-sm);
-    background: var(--accent-glow);
-    border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
-}
-
-.waiting-card span:last-child {
-    height: 8px;
-    width: calc(78% - var(--i) * 14%);
-    border-radius: 4px;
-    background: color-mix(in srgb, var(--ink) 7%, transparent);
-}
-
-/* light sweeping across each card in turn */
-.waiting-card::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(100deg, transparent 20%, color-mix(in srgb, var(--accent) 12%, transparent) 50%, transparent 80%);
-    transform: translateX(-100%);
-    animation: waiting-sweep 2.4s ease-in-out infinite;
-    animation-delay: calc(var(--i) * 0.25s);
-}
-
-@keyframes waiting-sweep {
-    0% { transform: translateX(-100%); }
-    60%, 100% { transform: translateX(100%); }
-}
-
-@keyframes waiting-breathe {
-    0%, 100% { opacity: 0.55; }
-    50% { opacity: 1; }
-}
-
-.waiting-skip {
-    justify-self: start;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    margin-top: 4px;
-    padding: 5px 10px;
-    font-family: var(--font-body);
-    font-size: var(--text-sm);
-    font-weight: 500;
-    color: var(--ink-soft);
-    background: transparent;
-    border: 1px solid var(--rule);
-    border-radius: 999px;
-    cursor: pointer;
-    transition: color 0.15s, border-color 0.15s;
-}
-
-.waiting-skip:hover,
-.waiting-skip:focus-visible {
-    color: var(--ink);
-    border-color: color-mix(in srgb, var(--accent) 50%, transparent);
-}
-
-.waiting-skip kbd {
-    font-family: var(--font-ui);
-    font-size: 0.625rem;
-    padding: 1px 5px;
-    border: 1px solid var(--rule-strong);
-    border-radius: 4px;
-    color: var(--ink-faint);
-}
-
-/* Phones: one compact line instead of cards, to save height. */
-@media (max-width: 760px) {
-    .waiting-card { display: none; }
-    .choices-waiting { grid-auto-flow: column; justify-content: space-between; align-items: center; }
-    .waiting-head { padding: 0; }
-    .waiting-skip { margin-top: 0; }
-    .waiting-skip kbd { display: none; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .waiting-card,
-    .waiting-card::after,
-    .waiting-dots i { animation: none; }
-    .waiting-card::after { display: none; }
 }

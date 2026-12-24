@@ -141,7 +141,7 @@
 }
 
 .sp-shape {
-    width: min(260px, 70%);
+    width: min(210px, 60%);
     height: auto;
     filter: drop-shadow(0 0 10px var(--accent-glow));
 }
@@ -426,4 +426,17 @@
     font-weight: 600;
     font-size: 1.2rem;
     padding: 10px 34px;
+}
+
+/* Phones on their side: everything on one short screen. */
+@media (min-aspect-ratio: 5/4) and (max-height: 560px) {
+    .setpiece { padding: 10px 14px 8px; }
+    .sp-head { margin-bottom: 6px; }
+    .sp-title { font-size: 1rem; }
+    .sp-help { font-size: 0.75rem; }
+    .sp-shape { width: 110px; }
+    .sp-actions { margin-top: 8px; }
+    .sp-btn { padding: 6px 12px; font-size: 0.875rem; }
+    .sp-result:not(.shown) { display: none; }
+    .sp-foot { margin-top: 0; }
 }

@@ -1,6 +1,6 @@
 // Act numbers are internal ordering; the title card shows `title` and `subtitle`.
 // A card appears the first time the player reaches a scene in a later act.
-// `short` labels the progress track in the sidebar. `objectives` are
+// `short` labels the progress track in the menu. `objectives` are
 // [condition, text] pairs: the first whose condition holds is shown as the
 // current aim (null always holds). Conditions use engine/conditions.js syntax.
 export const acts = {

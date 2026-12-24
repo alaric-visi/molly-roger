@@ -18,7 +18,6 @@ export async function showActTransition(actNumber) {
 }
 
 export function renderEnding(scene, state, { onShowGallery } = {}) {
-    els.stage.classList.add("ending-panel");
     els.endingEyebrow.hidden = false;
     els.endingTitle.hidden = false;
     els.endingTitle.textContent = scene.endingTitle || "The end";
@@ -42,7 +41,6 @@ export function renderEnding(scene, state, { onShowGallery } = {}) {
 }
 
 export function clearEnding() {
-    els.stage.classList.remove("ending-panel");
     els.endingEyebrow.hidden = true;
     els.endingTitle.hidden = true;
     els.endingSummary.hidden = true;

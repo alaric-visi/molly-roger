@@ -1,6 +1,6 @@
 import { els, escapeHtml } from "./dom.js";
-import { characters, relationshipNames, endingIds, codex, acts, crew, items } from "../story/index.js";
-import { portraits } from "../stage/art/portraits.js";
+import { characters, relationshipNames, endingIds, codex, acts, crew } from "../story/index.js";
+import { portrait } from "../stage/art/portraits/index.js";
 import { evaluate } from "../engine/conditions.js";
 
 export function renderStatus(state) {
@@ -62,7 +62,7 @@ export function renderRelationships(state) {
         </div>`;
 }
 
-// ---------- Progress, crew and what you carry ----------
+// ---------- Progress and crew ----------
 
 /** The act's current aim: the first objective whose condition holds. */
 export function objectiveFor(act, state) {
@@ -72,11 +72,10 @@ export function objectiveFor(act, state) {
     return "";
 }
 
-/** A character's silhouette cropped to the head, for small avatars. */
+/** A character's face, for small avatars. */
 function avatar(name) {
-    const svg = (portraits[name] || "").replace('viewBox="0 0 200 260"', 'viewBox="30 14 150 150"');
     const c = characters[name];
-    return `<span class="avatar" style="--speaker:${c?.color || "var(--accent)"}">${svg}</span>`;
+    return `<span class="avatar" style="--speaker:${c?.color || "var(--accent)"}">${portrait(name, { crop: "face" })}</span>`;
 }
 
 export function renderProgress(state, scene) {
@@ -115,42 +114,23 @@ export function renderProgress(state, scene) {
         els.crewCount.textContent = "";
         els.crewList.innerHTML = "";
     }
-
-    els.carriedList.innerHTML = state.items.map(id => {
-        const item = items[id];
-        if (!item) return "";
-        return `<li><button type="button" class="carried-chip" data-item="${escapeHtml(id)}" title="${escapeHtml(item.description)}">
-            <i class="fas ${escapeHtml(item.icon)}" aria-hidden="true"></i>${escapeHtml(item.name)}</button></li>`;
-    }).join("");
 }
 
-export function clearRelationships() {
-    els.relationships.innerHTML = "";
-}
-
-/** Small chips under the text showing what the last choice changed. */
-export function renderChanges(changes) {
-    const visible = changes.filter(c => c.kind !== "flag");
-    const learned = changes.some(c => c.kind === "flag");
-    if (!visible.length && !learned) {
-        els.changes.innerHTML = "";
-        return;
-    }
+/**
+ * What the last choice changed, shown over the picture for a few seconds.
+ * New items, notes and codex entries are left to the top bar (attention.js).
+ */
+export function renderChanges(changes, aim = "") {
     const chip = c => {
-        if (c.kind === "codex") {
-            return `<span class="change-chip item"><i class="fas fa-book-open"></i>Codex: ${escapeHtml(c.label)}</span>`;
-        }
-        if (c.kind === "item") {
-            return `<span class="change-chip item"><i class="fas ${c.gained ? "fa-plus" : "fa-minus"}"></i>${escapeHtml(c.label)}</span>`;
-        }
+        if (c.kind === "item") return `<span class="change-chip item"><i class="fas fa-minus" aria-hidden="true"></i>${escapeHtml(c.label)}</span>`;
         // For Suspicion, "up" is bad news.
         const good = c.kind === "suspicion" ? c.delta < 0 : c.delta > 0;
-        const sign = c.delta > 0 ? "+" : "−";
-        const dot = c.color ? `<span class="relationship-dot" style="background:${c.color}"></span>` : "";
-        return `<span class="change-chip ${good ? "up" : "down"}">${dot}${escapeHtml(c.label)} ${sign}${Math.abs(c.delta)}</span>`;
+        const face = c.who ? avatar(c.who) : "";
+        return `<span class="change-chip ${good ? "up" : "down"}">${face}${escapeHtml(c.label)} ${c.delta > 0 ? "+" : "−"}${Math.abs(c.delta)}</span>`;
     };
-    els.changes.innerHTML = visible.map(chip).join("")
-        + (learned ? '<span class="change-chip note"><i class="fas fa-feather"></i>New note in your satchel</span>' : "");
+    const shown = changes.filter(c => c.kind !== "flag" && c.kind !== "codex" && !(c.kind === "item" && c.gained));
+    els.changes.innerHTML = (aim ? `<span class="change-chip aim"><span class="objective-label">Your aim</span>${escapeHtml(aim)}</span>` : "")
+        + shown.map(chip).join("");
 }
 
 const PERSISTENCE_NOTES = {

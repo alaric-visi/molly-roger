@@ -245,7 +245,7 @@ export function describeChanges(before, after) {
     const out = [];
     for (const name of relationshipNames) {
         const d = after.relationships[name] - before.relationships[name];
-        if (d) out.push({ kind: "rel", label: characters[name].relationshipLabel, delta: d, color: characters[name].color });
+        if (d) out.push({ kind: "rel", who: name, label: characters[name].relationshipLabel, delta: d, color: characters[name].color });
     }
     const num = (key, label, kind) => {
         const d = after[key] - before[key];

@@ -10,7 +10,7 @@ import {
     resolveNext, resolveText, rewindTo, snapshot, castFor, epiloguesFor, view
 } from "../src/engine/rules.js";
 import { migrate } from "../src/engine/save.js";
-import { endingCard } from "../src/stage/art/endingCards.js";
+import { endingCard } from "../src/stage/art/cards/index.js";
 import { splitLines, quoteRuns, stripTags, PLAYER } from "../src/engine/dialogue.js";
 import { acts } from "../src/story/index.js";
 

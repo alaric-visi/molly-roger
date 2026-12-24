@@ -1,6 +1,6 @@
 // Every place a scene can happen.
 //   name     - shown on the stage label
-//   set      - which scenery to draw (stage/art/locations.js), plus optional variant
+//   set      - which scenery to draw (stage/art/sets/), plus optional variant
 //   realm    - institution | neutral | dream: picks the transition effect into it
 //   ambience - particle effect: dust | moondust | dream | letters | embers | rain | stars | none
 export const locations = {
