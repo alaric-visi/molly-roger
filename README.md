@@ -177,34 +177,34 @@ Screens at least 640px wide and 5:4 or wider use one fixed screen; anything tall
 
 ```mermaid
 flowchart TD
-    Boot["boot() in src/game.js"] --> LoadSave["saves.load() -> migrate(v1..v5)"]
+    Boot["boot() in src/game.js"] --> LoadSave["saves.load() → migrate(v1..v5)"]
     LoadSave --> HomeScreen["showHome(): Start Screen"]
     HomeScreen -->|"Continue"| RenderScene
     HomeScreen -->|"New Game"| SetupModal["askForPlayer(): Name, Address, Pronouns"]
     SetupModal --> NewRun["rules.newRun(): Keep Endings/Codex, +1 Run, Set ghost_memory"]
     NewRun --> GoTo["goTo(sceneId, choiceText, beforeSnapshot)"]
 
-    GoTo --> ActCheck{"scene.act > lastShownAct?"}
-    ActCheck -->|"Yes"| ActCurtain["showActTransition(scene.act) + audio.sfx('curtain')"]
+    GoTo --> ActCheck{"scene.act above lastShownAct?"}
+    ActCheck -->|"Yes"| ActCurtain["showActTransition(scene.act) + audio.sfx(curtain)"]
     ActCheck -->|"No"| EnterScene
     ActCurtain --> EnterScene["rules.enterScene(state, scene, choiceText)"]
 
     EnterScene --> FirstVisit{"First visit to scene?"}
-    FirstVisit -->|"Yes"| ApplySceneFX["applyEffects(state, scene) & push to state.visited"]
+    FirstVisit -->|"Yes"| ApplySceneFX["applyEffects(state, scene) + push to state.visited"]
     FirstVisit -->|"No"| Snapshot
-    ApplySceneFX --> Snapshot["Push snapshot to state.journeySteps & unlockCodex(state)"]
+    ApplySceneFX --> Snapshot["Push snapshot to state.journeySteps + unlockCodex(state)"]
 
     Snapshot --> RenderScene["render(scene, changes)"]
     RenderScene --> StageUpdate["stage.renderStage() + audio.setScene(realm, ambience)"]
     RenderScene --> HUDUpdate["hud.renderStatus(), renderRelationships(), renderProgress(), renderMenu()"]
     RenderScene --> Reader["reader.read(paginate(linesFor(text, scene)))"]
-    Reader -->|"Last page finished or Space skip"| RenderChoices["renderChoices(): choicesFor(scene, state, { setPieces })"]
+    Reader -->|"Last page finished or Space skip"| RenderChoices["renderChoices(): choicesFor(scene, state, setPieces)"]
 
     RenderChoices -->|"Player clicks choice or presses 1-9"| Choose["choose(index)"]
     Choose --> IsPlayAgain{"choice.playAgain?"}
     IsPlayAgain -->|"Yes"| NewRun
     IsPlayAgain -->|"No"| HasSetPiece{"choice.setPiece?"}
-    HasSetPiece -->|"Yes"| RunSetPiece["runSetPiece() -> outcome ('win'/'lose'/etc. or skipOutcome)"]
+    HasSetPiece -->|"Yes"| RunSetPiece["runSetPiece() → outcome (win/lose/etc. or skipOutcome)"]
     HasSetPiece -->|"No"| EffectiveChoice
     RunSetPiece --> EffectiveChoice["rules.effectiveChoice(choice, outcome)"]
 
@@ -229,7 +229,7 @@ flowchart LR
     end
 
     subgraph Act2["Act I: Awakening (act: 2)"]
-        A1["Molly's Contact<br/>Library, Grace & Worthington"]
+        A1["Molly's Contact<br/>Library, Grace and Worthington"]
     end
 
     subgraph Act3["Act II: The Heist (act: 3)"]
@@ -240,7 +240,7 @@ flowchart LR
 
     subgraph Act4["Act III: The Inquiry (act: 4)"]
         A3Int["Vane's Interview"]
-        A3Ward["The Quiet Ward<br/>(Grace & Thomas Ashby)"]
+        A3Ward["The Quiet Ward<br/>(Grace and Thomas Ashby)"]
         A3Verd["The Board's Verdict<br/>(The Grand Erasure)"]
         A3Int --> A3Ward --> A3Verd
     end
@@ -264,7 +264,7 @@ flowchart LR
     A2Heist --> A3Int
     A2Heist -.->|"Caught Unprepared"| End2(["Silenced"])
     A3Verd --> A4Crew
-    A3Verd -.->|"Suspicion >= 75 & Self < 50"| End3(["Hollow"])
+    A3Verd -.->|"Suspicion ≥ 75 and Self under 50"| End3(["Hollow"])
     A4Ledger -->|"Rewrite the Entry"| A5Choice
     A4Ledger -.->|"6 Direct Act IV Endings"| End4(["The Ghost of Molly Roger /<br/>Ledger Burned / Exposed /<br/>Vane Unbound / Three-Day Weekend /<br/>Hollow"])
     A5Choice -.->|"Non-Ritual Endings"| End5(["The Lending Library /<br/>The Informant /<br/>Balanced Existence /<br/>The Reformer /<br/>The Diplomat /<br/>Pip's Teacher"])
@@ -330,7 +330,7 @@ Act II (`src/story/scenes/act2_term.js` & `src/story/scenes/act2.js`) opens the 
 
 ```mermaid
 flowchart TD
-    TermBegins(["term_begins"]) --> TermHub{"term_hub<br/>(counters.term: 0 -> 3)"}
+    TermBegins(["term_begins"]) --> TermHub{"term_hub<br/>(counters.term: 0 → 3)"}
 
     TermHub -->|"Week Activity 1"| TermGrace["term_grace: Grounding with Grace<br/>(+flag: anchored, Self +10, Grace +10)"]
     TermHub -->|"Week Activity 2"| TermSail["term_sailing: Sail Dreamspace with Molly<br/>(+flag: sea_legs, +flag: captain_owes)"]
@@ -355,20 +355,20 @@ flowchart TD
     MeetRoger --> Practice(["Back to practice / grace_connection"])
     Embrace --> DreamHeist
 
-    TermHub -->|"count:term >= 3"| HeistEve["heist_eve"]
+    TermHub -->|"count:term ≥ 3"| HeistEve["heist_eve"]
     TermHub -->|"Skip remaining term"| DreamHeist
     HeistEve --> DreamHeist["dream_heist<br/>Set Piece: The Royal Alphabet Vault (vault)"]
 
     DreamHeist -->|"Set Piece Win / Plain Distraction"| DistSuccess["distraction_success<br/>(+item: stolen_w, +flag: stole_w)"]
     DreamHeist -->|"Set Piece Lose / Follow Molly's Lead"| MollyLead["molly_lead<br/>(+item: stray_comma)"]
-    DreamHeist -->|"Reason with the Guardians"| ReasonAttempt{"reason_attempt<br/>(psychicLevel >= 7?)"}
+    DreamHeist -->|"Reason with the Guardians"| ReasonAttempt{"reason_attempt<br/>(psychicLevel ≥ 7?)"}
 
     ReasonAttempt -->|"Yes"| ReasonSuccess["reason_success<br/>(+item: stolen_w, +flag: stole_w)"]
     ReasonAttempt -->|"No"| EndSilenced(["ENDING: Silenced<br/>(silenced)"])
 
     DistSuccess --> AltSol["alternative_solutions<br/>(+flag: sanctuary_idea)"]
     DistSuccess --> RogerFate["roger_fate"]
-    DistSuccess --> WithoutW["without_w:<br/>London Stutters Without a 'W'"]
+    DistSuccess --> WithoutW["without_w:<br/>London Stutters Without a W"]
     ReasonSuccess --> WithoutW
     MollyLead --> WithoutW
     AltSol --> WithoutW
@@ -393,10 +393,10 @@ flowchart TD
     VaneInt -->|"Outcome: fair / Half-truth"| HalfTruth["interview_halftruth<br/>(Suspicion +5)"]
     VaneInt -->|"Outcome: poor / Lie caught"| LieCaught["interview_lie_caught<br/>(Suspicion +20)"]
     VaneInt -->|"Stay silent"| Silent["interview_silent<br/>(Self +5, Suspicion +10)"]
-    VaneInt -->|"Requires: psychic >= 14"| ReadVane["interview_read<br/>(+flag: vane_secret — Red Paper Kite)"]
+    VaneInt -->|"Requires: psychic ≥ 14"| ReadVane["interview_read<br/>(+flag: vane_secret — Red Paper Kite)"]
     VaneInt -->|"Requires: item: stray_comma"| GiveComma["interview_comma<br/>(-item: stray_comma, Suspicion -10)"]
 
-    LieOK --> GraceCheck{"suspicion >= 55 &<br/>!flag: grace_warned?"}
+    LieOK --> GraceCheck{"suspicion ≥ 55 and<br/>not flag:grace_warned?"}
     HalfTruth --> GraceCheck
     LieCaught --> GraceCheck
     Silent --> GraceCheck
@@ -406,23 +406,23 @@ flowchart TD
     GraceCheck -->|"Yes"| GraceTaken["grace_taken<br/>(+flag: grace_taken)"]
     GraceCheck -->|"No"| GraceSpared["grace_spared"]
 
-    GraceTaken -->|"saw_brass_bird or rel:worthington>=25"| WorthConf["worthington_confession<br/>(+item: brass_feather, +flag: worthington_ally)"]
-    GraceSpared -->|"saw_brass_bird or rel:worthington>=25"| WorthConf
+    GraceTaken -->|"saw_brass_bird or rel:worthington ≥ 25"| WorthConf["worthington_confession<br/>(+item: brass_feather, +flag: worthington_ally)"]
+    GraceSpared -->|"saw_brass_bird or rel:worthington ≥ 25"| WorthConf
     GraceTaken --> QuietEntry["quiet_ward_entry:<br/>Infiltrate Whitehall's Quiet Ward"]
     GraceSpared --> QuietEntry
     WorthConf --> QuietEntry
 
     QuietEntry --> QuietAshby["quiet_ward_ashby:<br/>Meet Thomas Ashby (+item: ashby_drawing)"]
     QuietAshby -->|"Requires: flag: grace_taken"| GraceFreed["grace_freed<br/>(-flag: grace_taken, +flag: grace_witness)"]
-    QuietAshby -->|"Requires: psychic >= 14"| AshbyRestored["ashby_restored<br/>(+flag: ashby_restored — Return Biscuit)"]
+    QuietAshby -->|"Requires: psychic ≥ 14"| AshbyRestored["ashby_restored<br/>(+flag: ashby_restored — Return Biscuit)"]
     QuietAshby --> Verdict["inquiry_verdict:<br/>Harrowgate Announces the Grand Erasure"]
     GraceFreed --> Verdict
     AshbyRestored --> Verdict
 
-    Verdict -->|"Speak out publicly"| PubObj{"public_objection<br/>(suspicion >= 75 & self < 50?)"}
+    Verdict -->|"Speak out publicly"| PubObj{"public_objection<br/>(suspicion ≥ 75 and self under 50?)"}
     PubObj -->|"Yes"| EndHollow1(["ENDING: Hollow<br/>(hollow)"])
     PubObj -->|"No"| MollyFading(["To Act IV: molly_fading"])
-    Verdict -->|"Requires: suspicion >= 40"| Tea["harrowgate_tea<br/>(+flag: harrowgate_heard)"]
+    Verdict -->|"Requires: suspicion ≥ 40"| Tea["harrowgate_tea<br/>(+flag: harrowgate_heard)"]
     Verdict -->|"Keep silent and plan"| MollyFading
     Tea --> MollyFading
 ```
@@ -435,9 +435,9 @@ In Act IV (`src/story/scenes/act4_ledger.js`), the Board's ritual is already dra
 
 ```mermaid
 flowchart TD
-    MollyFading(["molly_fading"]) --> CrewMuster{"crew_muster<br/>(Recruit Allies -> counters.allies)"}
+    MollyFading(["molly_fading"]) --> CrewMuster{"crew_muster<br/>(Recruit Allies → counters.allies)"}
 
-    CrewMuster -->|"rel:grace>=30 & !flag:grace_taken"| RecGrace["recruit_grace<br/>(+flag: ally_grace, +flag: grace_witness)"]
+    CrewMuster -->|"rel:grace ≥ 30 and not flag:grace_taken"| RecGrace["recruit_grace<br/>(+flag: ally_grace, +flag: grace_witness)"]
     CrewMuster -->|"flag: worthington_ally"| RecWorth["recruit_worthington<br/>(+flag: ally_worthington)"]
     CrewMuster -->|"flag: pip_friend"| RecPip["recruit_pip<br/>(+flag: ally_pip)"]
     CrewMuster -->|"flag: met_roger_molly"| RecRoger["recruit_roger<br/>(+flag: ally_roger)"]
@@ -455,8 +455,8 @@ flowchart TD
 
     CrewMuster -->|"Ready"| EveLedger["eve_of_ledger"]
     EveLedger --> ThePlan["the_plan"]
-    ThePlan -->|"Enter Waking Whitehall Archive"| ArchiveEnter{"archive_enter<br/>(allies>=2 or vane or suspicion<45?)"}
-    ThePlan -->|"Project into Dream Ledger"| DreamEnter{"dream_ledger_enter<br/>(sea_legs or captain or psychic>=12?)"}
+    ThePlan -->|"Enter Waking Whitehall Archive"| ArchiveEnter{"archive_enter<br/>(allies ≥ 2 or vane or suspicion under 45?)"}
+    ThePlan -->|"Project into Dream Ledger"| DreamEnter{"dream_ledger_enter<br/>(sea_legs or captain or psychic ≥ 12?)"}
 
     ArchiveEnter -->|"Success"| ArchOK["archive_success"]
     ArchiveEnter -->|"Alarm"| ArchAlarm["archive_alarm (Suspicion +20)"]
@@ -467,19 +467,19 @@ flowchart TD
     ArchAlarm --> LedgerHeart
     DreamLost --> LedgerHeart
 
-    LedgerHeart -->|"flag:ghost_memory & flag:named_her & endings>=8"| EndTrue(["ENDING 17 (NG+):<br/>The Ghost of Molly Roger (true_ending)"])
-    LedgerHeart -->|"Requires: count:allies >= 3"| EndBurned(["ENDING: Ledger Burned<br/>(ledger_burned)"])
+    LedgerHeart -->|"flag:ghost_memory + flag:named_her + endings ≥ 8"| EndTrue(["ENDING 17 (NG+):<br/>The Ghost of Molly Roger (true_ending)"])
+    LedgerHeart -->|"Requires: count:allies ≥ 3"| EndBurned(["ENDING: Ledger Burned<br/>(ledger_burned)"])
     LedgerHeart -->|"Requires: item: board_circular"| EndExposed(["ENDING: Exposed<br/>(exposed)"])
     LedgerHeart -->|"Requires: item: stolen_w"| EndWeekend(["ENDING: The Three-Day Weekend<br/>(three_day_weekend)"])
     LedgerHeart -->|"Requires: flag: vane_secret"| VanePage["vane_page:<br/>Adelaide Vane's Red Kite"]
     VanePage -->|"Release the kite"| EndVane(["ENDING: Vane Unbound<br/>(vane_unbound)"])
-    VanePage -->|"Leave it & rewrite"| Rewrite["ledger_rewrite"]
+    VanePage -->|"Leave it and rewrite"| Rewrite["ledger_rewrite"]
 
-    LedgerHeart -->|"Confront Harrowgate"| HarrowChoice{"self >= 50 or<br/>allies >= 2?"}
+    LedgerHeart -->|"Confront Harrowgate"| HarrowChoice{"self ≥ 50 or<br/>allies ≥ 2?"}
     HarrowChoice -->|"Yes"| HarrowFalls["harrowgate_falls"]
     HarrowChoice -->|"No"| EndHollow2(["ENDING: Hollow<br/>(hollow)"])
     HarrowFalls --> Rewrite
-    LedgerHeart -->|"Strike 'PIRATES' & write Molly's name"| Rewrite
+    LedgerHeart -->|"Strike PIRATES and write Molly's name"| Rewrite
     Rewrite --> HelpMolly(["To Act V: help_molly"])
 ```
 
@@ -491,13 +491,13 @@ In Act V (`src/story/scenes/act3.js`), with the Grand Erasure averted and the Le
 
 ```mermaid
 flowchart TD
-    HelpMolly(["help_molly"]) -->|"flag:sanctuary_idea & flag:ally_grace"| EndLibrary(["ENDING: The Lending Library<br/>(lending_library)"])
+    HelpMolly(["help_molly"]) -->|"flag:sanctuary_idea + flag:ally_grace"| EndLibrary(["ENDING: The Lending Library<br/>(lending_library)"])
     HelpMolly -->|"Take Worthington's offer"| WorthOffer["worthington_offer"]
     HelpMolly -->|"Confront Inspector Vane first"| VaneConf["vane_confrontation"]
     HelpMolly -->|"Propose a slower, safer path"| SlowPath["slow_path"]
 
     WorthOffer -->|"Give up Molly's location"| EndInformant(["ENDING: The Informant<br/>(informant)"])
-    WorthOffer -->|"Warn Molly & plan ritual"| BankPlan["bank_planning"]
+    WorthOffer -->|"Warn Molly and plan ritual"| BankPlan["bank_planning"]
     VaneConf --> RitualEve["ritual_eve"] --> BankPlan
 
     SlowPath -->|"Merge slowly over years"| GracePeace["grace_epilogue_peaceful"] --> EndPeaceful(["ENDING: Balanced Existence<br/>(peaceful_merger)"])
@@ -513,10 +513,10 @@ flowchart TD
 
     BankPlan --> BankRitual["bank_ritual:<br/>The Old Bank Ritual<br/>Set Piece: Hold On (anchors)"]
 
-    BankRitual -->|"Set Piece: held (or Self >= 55 / anchored)"| RitualComplete["ritual_complete"]
-    BankRitual -->|"Set Piece: lost (and Self < 55 & !anchored)"| EndConsumed(["ENDING: Consumed<br/>(ritual_consumed)"])
-    BankRitual -->|"Reason with Worthington & Vane"| ReasonProf["reason_with_professor"]
-    BankRitual -->|"Flee into Dreamspace"| EscapeCheck{"suspicion >= 55 &<br/>!flag: betrayed_vane?"}
+    BankRitual -->|"Set Piece: held (or Self ≥ 55 / anchored)"| RitualComplete["ritual_complete"]
+    BankRitual -->|"Set Piece: lost (Self under 55, not anchored)"| EndConsumed(["ENDING: Consumed<br/>(ritual_consumed)"])
+    BankRitual -->|"Reason with Worthington and Vane"| ReasonProf["reason_with_professor"]
+    BankRitual -->|"Flee into Dreamspace"| EscapeCheck{"suspicion ≥ 55 and<br/>not flag:betrayed_vane?"}
 
     EscapeCheck -->|"Yes: Vane anticipated the trick"| VaneAnt["vane_anticipates"] --> EndSilenced2(["ENDING: Silenced<br/>(silenced)"])
     EscapeCheck -->|"No"| EscapeOK["escape_attempt"] --> RitualComplete
